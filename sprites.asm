@@ -1,2 +1,0 @@
-DrawSprite:
-    ret
