@@ -25,3 +25,21 @@ To test the framebuffer, I made the rectangle move horizontally across the scree
 
 I tested the program in DOSBox. The rectangle moved horizontally across the screen, and I did not notice any visible flickering during the movement.
 This test helped me understand how an off-screen framebuffer works and how `REP STOSW` and `REP MOVSW` are used for frame operations.
+## Module 8: Timer and Game Clock
+
+This module implements a game timer using the system timer interrupt.
+
+### Timer Implementation
+
+- Saves the original INT 1Ch handler.
+- Installs a custom timer interrupt handler.
+- Increments the game_ticks counter on each timer interrupt.
+- Chains execution to the original interrupt handler.
+- Uses a fractional counter to calculate elapsed seconds.
+- Decreases the game timer from 300 seconds to zero.
+- Restores the original interrupt handler before exiting.
+
+### Timer Test
+
+TIMER_TEST.asm is a separate program for checking timer tick counting and elapsed game time. It processes 1092 timer ticks, representing approximately 60 seconds. The expected remaining game time is 240 seconds.
+
