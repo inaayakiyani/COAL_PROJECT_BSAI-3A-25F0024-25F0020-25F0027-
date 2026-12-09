@@ -2,7 +2,7 @@
 org 100h
 jmp start
 
-; Display Constants
+;Display Constants
 
 SCREEN_WIDTH equ 320
 SCREEN_HEIGHT equ 200
@@ -13,7 +13,7 @@ VISIBLE_COLUMNS equ 20
 VISIBLE_ROWS equ 12
 TRANSPARENT_COLOR equ 0
 
-; Keyboard Scan Codes
+;Keyboard Scan Codes
 
 KEY_LEFT equ 4Bh
 KEY_RIGHT equ 4Dh
@@ -25,7 +25,7 @@ KEY_PAUSE equ 19h
 KEY_ENTER equ 1Ch
 KEY_ESC equ 01h
 
-; Game Limits
+;Game Limits
 
 START_LIVES equ 3
 MAX_LIVES equ 99
@@ -44,22 +44,22 @@ COLOR_RED equ 4
 COLOR_BROWN equ 6
 COLOR_WHITE equ 15
 
-VIDEO_SEGMENT equ 0A000h
+VIDEO_SEGMENT       equ 0A000h
 
-COLOR_LIGHT_BLUE equ 9
-COLOR_LIGHT_GREEN equ 10
-COLOR_LIGHT_RED equ 12
-COLOR_YELLOW equ 14
+COLOR_LIGHT_BLUE    equ 9
+COLOR_LIGHT_GREEN   equ 10
+COLOR_LIGHT_RED     equ 12
+COLOR_YELLOW        equ 14
 
-COLOR_SKY equ COLOR_LIGHT_BLUE
-COLOR_GROUND equ COLOR_GREEN
-COLOR_BRICK equ COLOR_RED
-COLOR_PIPE equ COLOR_LIGHT_GREEN
-COLOR_HERO equ COLOR_LIGHT_RED
-COLOR_ENEMY equ COLOR_BROWN
-COLOR_TEXT equ COLOR_WHITE
-COLOR_HUD equ COLOR_BLACK
-COLOR_COIN equ COLOR_YELLOW
+COLOR_SKY           equ COLOR_LIGHT_BLUE
+COLOR_GROUND        equ COLOR_GREEN
+COLOR_BRICK         equ COLOR_RED
+COLOR_PIPE          equ COLOR_LIGHT_GREEN
+COLOR_HERO          equ COLOR_LIGHT_RED
+COLOR_ENEMY         equ COLOR_BROWN
+COLOR_TEXT          equ COLOR_WHITE
+COLOR_HUD           equ COLOR_BLACK
+COLOR_COIN          equ COLOR_YELLOW
 
 ; Hero Variables
 
@@ -88,11 +88,14 @@ game_ticks dw 0
 
 key_pressed db 0
 key_scan_code db 0
+<<<<<<<<< Temporary merge branch 1
+buffer_segment dw 0
 
-; Test Rectangle Variable
+; Module 5 Variables
 
-test_x dw 0
-
+test_x dw 50
+last_tick dw 0
+=========
 %include "video.asm"
 %include "tiles.asm"
 %include "sprites.asm"
@@ -107,6 +110,7 @@ test_x dw 0
 %include "hud.asm"
 %include "states.asm"
 %include "game.asm"
+>>>>>>>>> Temporary merge branch 2
 
 start:
 
@@ -136,10 +140,14 @@ start:
 
     ; Allocate 64 KB for frame buffer
 
-    call AllocFrameBuffer
-    jc memory_error
+    mov bx, 1000h
+    mov ah, 48h
+    int 21h
 
-    ; Switch to VGA graphics mode
+    jc memory_error
+    mov [buffer_segment], ax
+
+; Switch to VGA graphics mode
 
     mov ax, 0013h
     int 10h
@@ -150,7 +158,7 @@ start:
     int 1Ah
     mov [last_tick], dx
 
-; Main Frame Loop
+; Main frame loop
 
 moving_loop:
 
@@ -168,9 +176,9 @@ wait_tick:
 
     ; Draw the next frame
 
-    call ClearFrame
+    call ClearBuffer
     call DrawTestRectangle
-    call CopyFrame
+    call CopyBuffer
 
     ; Move rectangle to the right
 
@@ -179,7 +187,7 @@ wait_tick:
     cmp word [test_x], 270
     jbe moving_loop
 
-    ; Return to text mode
+; Return to text mode
 
     mov ax, 0003h
     int 10h
@@ -203,13 +211,77 @@ memory_error:
     int 21h
 
 ; ==========================================
+; CopyBuffer
+; Copies the complete frame buffer to VGA memory.
+; ==========================================
+
+CopyBuffer:
+
+    push ax
+    push cx
+    push si
+    push di
+    push ds
+    push es
+
+    mov ax, [buffer_segment]
+    mov ds, ax
+
+    mov ax, 0A000h
+    mov es, ax
+
+    xor si, si
+    xor di, di
+    mov cx, 32000
+
+    cld
+    rep movsw
+
+    pop es
+    pop ds
+    pop di
+    pop si
+    pop cx
+    pop ax
+
+    ret
+
+; ==========================================
+; ClearBuffer
+; Clears the complete frame buffer using REP STOSW.
+; ==========================================
+
+ClearBuffer:
+
+    push ax
+    push cx
+    push di
+    push es
+
+    mov ax, [buffer_segment]
+    mov es, ax
+
+    xor di, di
+    xor ax, ax
+    mov cx, 32000
+
+    cld
+    rep stosw
+
+    pop es
+    pop di
+    pop cx
+    pop ax
+
+    ret
+
+; ==========================================
 ; DrawTestRectangle
 ; Draws a red rectangle into the frame buffer.
 ; ==========================================
 
 DrawTestRectangle:
 
-    pushf
     push ax
     push cx
     push dx
@@ -249,7 +321,6 @@ draw_row:
     pop dx
     pop cx
     pop ax
-    popf
 
     ret
 
