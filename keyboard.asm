@@ -1,137 +1,187 @@
-; ==========================================
-; Module: keyboard.asm
-; ==========================================
-old_off dw 0
-old_seg dw 0
+; =========================================================================
+; keyboard.asm - keyboard IRQ1 install/restore, key IRQ, edge-key clear
+; Included from main.asm. No code outside procedures, no ORG in this file.
+; =========================================================================
 
-key_state times 128 db 0
-
-
-; ==========================================
-; Procedure: InstallKeyboard
-; Purpose: Save old INT 09h and install our handler.
-; Inputs: None
-; Outputs: Keyboard interrupt installed.
-; Registers: Preserved
-; ==========================================
-
-InstallKeyboard:
-
-    push ax
-    push bx
-    push dx
+install_keyboard:
     push ds
     push es
-
-    ; Get old keyboard interrupt
     mov ax, 3509h
     int 21h
+    mov [old_int09_off], bx
+    mov [old_int09_seg], es
 
-    ; Save old interrupt address
+    cli
     push cs
     pop ds
-
-    mov [old_off], bx
-    mov [old_seg], es
-
-    ; Install our keyboard handler
-    mov dx, KeyboardHandler
+    mov dx, key_irq
     mov ax, 2509h
     int 21h
-
+    mov byte [kb_installed], 1
+    sti
     pop es
     pop ds
-    pop dx
-    pop bx
-    pop ax
-
     ret
 
-
-; ==========================================
-; Procedure: RestoreKeyboard
-; Purpose: Restore original INT 09h.
-; Inputs: None
-; Outputs: Original keyboard interrupt restored.
-; Registers: Preserved
-; ==========================================
-
-RestoreKeyboard:
-
-    push ax
-    push dx
+restore_keyboard:
+    cmp byte [kb_installed], 0
+    je .done
     push ds
-
-    ; Access saved interrupt address
-    push cs
-    pop ds
-
-    mov dx, [old_off]
-    mov ax, [old_seg]
-
-    ; Restore old interrupt
+    cli
+    mov ax, [old_int09_seg]
     mov ds, ax
+    mov dx, [old_int09_off]
     mov ax, 2509h
     int 21h
-
+    sti
     pop ds
-    pop dx
-    pop ax
-
+    mov byte [kb_installed], 0
+.done:
     ret
 
-
-; ==========================================
-; Procedure: KeyboardHandler
-; Purpose: Read scan codes and update key states.
-; Inputs: Keyboard interrupt
-; Outputs: Updates key_state table.
-; Registers: AX, BX, DS preserved.
-; ==========================================
-
-KeyboardHandler:
-
+key_irq:
     push ax
-    push bx
-    push ds
-
-    push cs
-    pop ds
-
-    ; Read scan code
     in al, 60h
-
-    ; Ignore E0 prefix
     cmp al, 0E0h
-    je .send_eoi
+    jne .k_not_e0
+    jmp .eoi
+.k_not_e0:
 
-    ; Get scan code index
-    mov bl, al
-    and bl, 7Fh
+    mov ah, al
+    and al, 7Fh
 
-    xor bh, bh
+    cmp al, 4Bh                 ; Left Arrow
+    jne .chk_right
+    test ah, 80h
+    jnz .left_rel
+    mov byte [cs:key_left], 1
+    jmp .eoi
+.left_rel:
+    mov byte [cs:key_left], 0
+    jmp .eoi
 
-    ; Check key release
-    test al, 80h
-    jnz .released
+.chk_right:
+    cmp al, 4Dh                 ; Right Arrow
+    jne .chk_space
+    test ah, 80h
+    jnz .right_rel
+    mov byte [cs:key_right], 1
+    jmp .eoi
+.right_rel:
+    mov byte [cs:key_right], 0
+    jmp .eoi
 
-    ; Key pressed
-    mov byte [key_state+bx], 1
-    jmp .send_eoi
+.chk_space:
+    cmp al, 39h                 ; Space
+    jne .chk_shift
+    test ah, 80h
+    jnz .space_rel
+    cmp byte [cs:key_space], 1
+    jne .k_space_new
+    jmp .eoi
+.k_space_new:
+    mov byte [cs:key_space], 1
+    mov byte [cs:edge_space], 1
+    jmp .eoi
+.space_rel:
+    mov byte [cs:key_space], 0
+    jmp .eoi
 
-.released:
+.chk_shift:
+    cmp al, 2Ah                 ; Left Shift
+    jne .chk_up
+    test ah, 80h
+    jnz .shift_rel
+    mov byte [cs:key_shift], 1
+    jmp .eoi
+.shift_rel:
+    mov byte [cs:key_shift], 0
+    jmp .eoi
 
-    ; Key released
-    mov byte [key_state+bx], 0
+.chk_up:
+    cmp al, 48h                 ; Up Arrow
+    jne .chk_down
+    test ah, 80h
+    jnz .up_rel
+    cmp byte [cs:key_up], 1
+    jne .k_up_new
+    jmp .eoi
+.k_up_new:
+    mov byte [cs:key_up], 1
+    mov byte [cs:edge_up], 1
+    jmp .eoi
+.up_rel:
+    mov byte [cs:key_up], 0
+    jmp .eoi
 
-.send_eoi:
+.chk_down:
+    cmp al, 50h                 ; Down Arrow
+    jne .chk_p
+    test ah, 80h
+    jnz .down_rel
+    cmp byte [cs:key_down], 1
+    jne .k_down_new
+    jmp .eoi
+.k_down_new:
+    mov byte [cs:key_down], 1
+    mov byte [cs:edge_down], 1
+    jmp .eoi
+.down_rel:
+    mov byte [cs:key_down], 0
+    jmp .eoi
 
-    ; Send End Of Interrupt
+.chk_p:
+    cmp al, 19h                 ; P
+    jne .chk_enter
+    test ah, 80h
+    jnz .p_rel
+    cmp byte [cs:key_p], 1
+    je .eoi
+    mov byte [cs:key_p], 1
+    mov byte [cs:edge_p], 1
+    jmp .eoi
+.p_rel:
+    mov byte [cs:key_p], 0
+    jmp .eoi
+
+.chk_enter:
+    cmp al, 1Ch                 ; Enter
+    jne .chk_esc
+    test ah, 80h
+    jnz .enter_rel
+    cmp byte [cs:key_enter], 1
+    je .eoi
+    mov byte [cs:key_enter], 1
+    mov byte [cs:edge_enter], 1
+    jmp .eoi
+.enter_rel:
+    mov byte [cs:key_enter], 0
+    jmp .eoi
+
+.chk_esc:
+    cmp al, 01h                 ; Esc
+    jne .eoi
+    test ah, 80h
+    jnz .esc_rel
+    cmp byte [cs:key_esc], 1
+    je .eoi
+    mov byte [cs:key_esc], 1
+    mov byte [cs:edge_esc], 1
+    jmp .eoi
+.esc_rel:
+    mov byte [cs:key_esc], 0
+
+.eoi:
     mov al, 20h
     out 20h, al
-
-    pop ds
-    pop bx
     pop ax
-
     iret
+
+clear_edge_keys:
+    mov byte [edge_space], 0
+    mov byte [edge_up], 0
+    mov byte [edge_down], 0
+    mov byte [edge_p], 0
+    mov byte [edge_enter], 0
+    mov byte [edge_esc], 0
+    ret

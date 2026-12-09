@@ -1,2 +1,0 @@
-UpdateMario:
-    ret

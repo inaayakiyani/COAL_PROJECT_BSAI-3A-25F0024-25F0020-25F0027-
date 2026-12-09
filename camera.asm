@@ -1,5 +1,0 @@
-UpdateCamera:
-    ret
-
-ResetCamera:
-    ret
