@@ -12,6 +12,7 @@ jmp near start
 %include "data.asm"
 %include "timer.asm"
 %include "keyboard.asm"
+%include "framebuf.asm"
 %include "graphics.asm"
 %include "hud.asm"
 %include "player.asm"
@@ -37,13 +38,10 @@ start:
     jmp main_loop.alloc_fail
 .mem_shrunk:
 
-    mov bx, 1000h
-    mov ah, 48h
-    int 21h
+    call AllocFrameBuffer
     jnc .mem_alloc_ok
     jmp main_loop.alloc_fail
 .mem_alloc_ok:
-    mov [buffer_seg], ax
 
     call install_keyboard
     call install_timer
