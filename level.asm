@@ -303,49 +303,7 @@ award_coin:
 ; MUSHROOM POWER-UP & VISUAL EFFECTS
 ; =========================================================================
 
-orig_level_map:
-times 60 db T_EMPTY
-times 60 db T_EMPTY
-times 60 db T_EMPTY
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db T_COIN,T_COIN,T_COIN,T_COIN,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,T_POLE_TOP,0,0,0,0
-
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db T_BRICK,T_BRICK,T_BRICK,0,0,0,0,0,0,0,0,0,0,0,0,0,T_COIN,0,0,0
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,T_POLE,0,0,0,0
-
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,T_COIN,T_COIN,T_COIN,T_COIN
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,T_COIN,T_COIN,T_COIN,0,0
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,T_POLE,0,0,0,0
-
-db 0,0,0,0,0,0,T_QBLOCK_COIN,T_BRICK,T_BRICK,T_BRICK
-db 0,0,0,0,T_QBLOCK_MUSH,0,0,0,0,0
-db 0,0,0,0,0,0,0,0,T_QBLOCK_COIN,T_BRICK
-db T_BRICK,T_BRICK,T_QBLOCK_MUSH,0,0,0,0,0,0,0
-db 0,0,0,0,T_BRICK,T_BRICK,T_BRICK,T_QBLOCK_COIN,0,0
-db 0,0,T_STONE,0,0,T_POLE,0,0,0,0
-
-db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db 0,0,0,0,T_PIPE_TL,T_PIPE_TR,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db 0,0,0,0,0,0,0,0,0,0,0,T_STONE,T_STONE,0,0,T_POLE,0,0,0,0
-
-db 0,0,0,0,0,0,0,0,0,0,T_PIPE_TL,T_PIPE_TR,0,0,0,0,0,0,0,0
-db 0,0,0,0,T_PIPE_BL,T_PIPE_BR,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db 0,T_PIPE_TL,T_PIPE_TR,0,0,0,T_COIN,T_COIN,T_COIN,0,T_STONE,T_STONE,T_STONE,0,0,T_POLE,0,0,0,0
-
-db 0,0,0,0,0,0,0,0,0,0,T_PIPE_BL,T_PIPE_BR,0,0,0,0,0,0,0,0
-db 0,0,0,0,T_PIPE_BL,T_PIPE_BR,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-db 0,T_PIPE_BL,T_PIPE_BR,0,0,0,0,0,0,T_STONE,T_STONE,T_STONE,T_STONE,0,0,T_STONE,0,0,0,0
-
-db 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1
-db 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1
-db 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
-
-db 2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,2
-db 2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,2,2
-db 2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
-
+%include "level_map.asm"
 ; =========================================================================
 ; INITIAL ENEMY PLACEMENTS (5 GOOMBAS + 2 KOOPAS = 7 ACTIVE ENEMIES)
 ; =========================================================================
