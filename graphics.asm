@@ -29,19 +29,7 @@ blit_buffer:
     test al, 08h
     jz .wait_start
 
-    push ds
-    push es
-    mov ax, [buffer_seg]
-    mov ds, ax
-    mov ax, 0A000h
-    mov es, ax
-    xor si, si
-    xor di, di
-    mov cx, 32000
-    rep movsw
-    pop es
-    pop ds
-    ret
+    jmp CopyFrame
 
 fill_rect:
     push ax
@@ -953,12 +941,8 @@ draw_framed_panel:
     ret
 
 render_lifelost_screen:
-    mov ax, [buffer_seg]
-    mov es, ax
-    xor di, di
     mov ax, 1F1Fh
-    mov cx, 32000
-    rep stosw
+    call ClearFrame
 
     call draw_hud
 
